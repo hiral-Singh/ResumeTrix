@@ -1,0 +1,68 @@
+export interface UploadResumePayload {
+  file: File;
+  jobDescription?: string;
+  onProgress?: (progress: number) => void;
+}
+
+export interface UploadResumeResponse {
+  message: string;
+  resumeId: string;
+  pageCount?: number;
+}
+
+const API_BASE_URL =
+  import.meta.env.VITE_API_BASE_URL ?? "http://localhost:4000";
+
+export function uploadResume({
+  file,
+  jobDescription,
+  onProgress,
+}: UploadResumePayload) {
+  const formData = new FormData();
+  formData.append("resume", file);
+
+  if (jobDescription?.trim()) {
+    formData.append("jobDescription", jobDescription.trim());
+  }
+
+  return new Promise<UploadResumeResponse>((resolve, reject) => {
+    const request = new XMLHttpRequest();
+
+    request.open("POST", `${API_BASE_URL}/api/resumes`);
+    request.withCredentials = true;
+
+    request.upload.onprogress = (event) => {
+      if (event.lengthComputable && onProgress) {
+        onProgress(Math.round((event.loaded / event.total) * 100));
+      }
+    };
+
+    request.onload = () => {
+      const data = parseResponse(request.responseText);
+
+      if (request.status >= 200 && request.status < 300) {
+        resolve(data as UploadResumeResponse);
+        return;
+      }
+
+      reject(
+        new Error(
+          typeof data.message === "string"
+            ? data.message
+            : "Resume upload failed.",
+        ),
+      );
+    };
+
+    request.onerror = () => reject(new Error("Unable to reach the server."));
+    request.send(formData);
+  });
+}
+
+function parseResponse(responseText: string) {
+  try {
+    return JSON.parse(responseText) as { message?: unknown };
+  } catch {
+    return {};
+  }
+}
