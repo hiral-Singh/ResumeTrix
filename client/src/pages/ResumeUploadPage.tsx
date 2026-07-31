@@ -8,7 +8,12 @@ import {
 } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { APP_NAME } from "@resumetrik/shared";
-import { uploadResume, type UploadResumeResponse } from "../api/resumeApi";
+import {
+  analyzeResume,
+  uploadResume,
+  type AnalyzeResumeResponse,
+  type UploadResumeResponse,
+} from "../api/resumeApi";
 import { useAuth } from "../context/AuthContext";
 
 const MAX_FILE_SIZE_BYTES = 5 * 1024 * 1024;
@@ -41,8 +46,12 @@ export function ResumeUploadPage() {
   const [error, setError] = useState("");
   const [isDragging, setIsDragging] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
+  const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [uploadProgress, setUploadProgress] = useState(0);
   const [result, setResult] = useState<UploadResumeResponse | null>(null);
+  const [analysisResult, setAnalysisResult] =
+    useState<AnalyzeResumeResponse | null>(null);
+  const [analysisError, setAnalysisError] = useState("");
 
   const fileDetails = useMemo(() => {
     if (!file) {
@@ -59,6 +68,8 @@ export function ResumeUploadPage() {
 
   function selectFile(nextFile: File | undefined) {
     setResult(null);
+    setAnalysisResult(null);
+    setAnalysisError("");
 
     if (!nextFile) {
       return;
@@ -99,6 +110,8 @@ export function ResumeUploadPage() {
     event.preventDefault();
     setError("");
     setResult(null);
+    setAnalysisResult(null);
+    setAnalysisError("");
 
     if (!file) {
       setError("Select a PDF resume before uploading.");
@@ -125,6 +138,29 @@ export function ResumeUploadPage() {
       );
     } finally {
       setIsUploading(false);
+    }
+  }
+
+  async function handleAnalyzeResume() {
+    if (!result?.resumeId) {
+      return;
+    }
+
+    setAnalysisError("");
+    setAnalysisResult(null);
+    setIsAnalyzing(true);
+
+    try {
+      const response = await analyzeResume(result.resumeId);
+      setAnalysisResult(response);
+    } catch (caughtError) {
+      setAnalysisError(
+        caughtError instanceof Error
+          ? caughtError.message
+          : "Resume analysis failed.",
+      );
+    } finally {
+      setIsAnalyzing(false);
     }
   }
 
@@ -234,7 +270,32 @@ export function ResumeUploadPage() {
               <p className="font-semibold">{result.message}</p>
               <p className="mt-1">Resume ID: {result.resumeId}</p>
               {result.pageCount && <p>Pages parsed: {result.pageCount}</p>}
+              <button
+                className="mt-4 rounded-md bg-emerald-700 px-4 py-2 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-70"
+                disabled={isAnalyzing}
+                onClick={handleAnalyzeResume}
+                type="button"
+              >
+                {isAnalyzing ? "Analyzing..." : "Analyze Resume"}
+              </button>
             </div>
+          )}
+
+          {analysisError && (
+            <p className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-700">
+              {analysisError}
+            </p>
+          )}
+
+          {analysisResult && (
+            <section className="rounded-md border border-slate-200 bg-white">
+              <div className="border-b border-slate-200 px-4 py-3">
+                <h2 className="text-base font-semibold">Analysis Response</h2>
+              </div>
+              <pre className="max-h-[42rem] overflow-auto whitespace-pre-wrap break-words p-4 text-xs leading-5 text-slate-800">
+                {JSON.stringify(analysisResult.analysis, null, 2)}
+              </pre>
+            </section>
           )}
 
           <button

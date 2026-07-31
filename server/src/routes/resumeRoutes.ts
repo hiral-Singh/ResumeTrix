@@ -1,6 +1,9 @@
 import { Router } from "express";
 import multer from "multer";
-import { uploadResume } from "../controllers/resumeController.js";
+import {
+  analyzeUploadedResume,
+  uploadResume,
+} from "../controllers/resumeController.js";
 import { requireAuth } from "../middleware/authMiddleware.js";
 import { HttpError } from "../utils/httpError.js";
 
@@ -30,3 +33,4 @@ export const resumeRouter = Router();
 
 resumeRouter.use(requireAuth);
 resumeRouter.post("/", upload.single("resume"), uploadResume);
+resumeRouter.post("/:resumeId/analyze", analyzeUploadedResume);

@@ -29,3 +29,16 @@ Thumbs.db
 # Temporary files
 tmp/
 temp/
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.pyc
+
+# Hugging Face model cache
+.huggingface/
+
+# ResumeTrik temporary/debug output
+resume_parse_output.txt
+temp-out/

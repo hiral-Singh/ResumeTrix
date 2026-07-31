@@ -10,6 +10,10 @@ export interface UploadResumeResponse {
   pageCount?: number;
 }
 
+export interface AnalyzeResumeResponse {
+  analysis: unknown;
+}
+
 const API_BASE_URL =
   import.meta.env.VITE_API_BASE_URL ?? "http://localhost:4000";
 
@@ -57,6 +61,22 @@ export function uploadResume({
     request.onerror = () => reject(new Error("Unable to reach the server."));
     request.send(formData);
   });
+}
+
+export async function analyzeResume(resumeId: string) {
+  const response = await fetch(`${API_BASE_URL}/api/resumes/${resumeId}/analyze`, {
+    method: "POST",
+    credentials: "include",
+  });
+  const data = await response.json().catch(() => ({}));
+
+  if (!response.ok) {
+    const message =
+      typeof data.message === "string" ? data.message : "Resume analysis failed.";
+    throw new Error(message);
+  }
+
+  return data as AnalyzeResumeResponse;
 }
 
 function parseResponse(responseText: string) {
