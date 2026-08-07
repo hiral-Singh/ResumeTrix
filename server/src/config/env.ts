@@ -16,6 +16,8 @@ export const env = {
   jwtExpiresIn: process.env.JWT_EXPIRES_IN ?? "7d",
   authCookieName: process.env.AUTH_COOKIE_NAME ?? "resumetrik_auth",
   geminiApiKey: process.env.GEMINI_API_KEY ?? "",
+  geminiModel: process.env.GEMINI_MODEL ?? "gemini-2.5-flash-lite",
+  geminiTimeoutMs: Number(process.env.GEMINI_TIMEOUT_MS ?? 45_000),
   semanticServiceUrl:
     process.env.SEMANTIC_SERVICE_URL ?? "http://127.0.0.1:8000",
 } as const;

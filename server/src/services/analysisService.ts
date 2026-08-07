@@ -1,8 +1,10 @@
 import { Types } from "mongoose";
 import { Resume } from "../models/Resume.js";
 import { HttpError } from "../utils/httpError.js";
+import { analyzeJdAlignmentWithGemini } from "./geminiJdAnalysisService.js";
 import { preprocessText } from "./preprocessingService.js";
 import { evaluateResumeCompleteness } from "./resumeCompletenessService.js";
+import { buildResumeEvidenceUnits } from "./resumeEvidenceService.js";
 import { calculateSemanticSimilarity } from "./semanticSimilarityService.js";
 
 export async function analyzeResume({
@@ -35,10 +37,16 @@ export async function analyzeResume({
     resumeText: resume.extractedText,
     jobDescription: resume.jobDescription,
   });
+  const evidenceUnits = buildResumeEvidenceUnits(resume.extractedText);
+  const jdAlignment = await analyzeJdAlignmentWithGemini({
+    jobDescription: resume.jobDescription,
+    evidenceUnits,
+  });
 
   return {
     resumeId: String(resume._id),
     semanticMatch,
     resumeQualityChecks,
+    jdAlignment,
   };
 }
