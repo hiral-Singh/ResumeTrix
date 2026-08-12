@@ -14,11 +14,11 @@ export function NotFoundPage() {
         <h1 className="mt-3 text-3xl font-bold tracking-normal">
           Page not found
         </h1>
-        <p className="mt-4 text-slate-700">
+        <p className="mt-4 text-slate-300">
           The page you are looking for does not exist or may have moved.
         </p>
         <Link
-          className="mt-6 inline-flex rounded-md bg-brand px-5 py-3 text-sm font-semibold text-white"
+          className="mt-6 inline-flex rounded-md bg-cyan-400 px-5 py-3 text-sm font-semibold text-slate-950 shadow-[0_0_24px_rgba(34,211,238,0.22)] transition hover:bg-cyan-300"
           to={target}
         >
           Go back

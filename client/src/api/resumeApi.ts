@@ -10,8 +10,67 @@ export interface UploadResumeResponse {
   pageCount?: number;
 }
 
+export interface SemanticMatch {
+  score: number;
+  rawScore: number;
+  method: string;
+  model: string;
+}
+
+export interface SectionQuality {
+  section: string;
+  detected: boolean;
+  score: number;
+  suggestions: string[];
+}
+
+export interface ResumeQualityChecks {
+  detectedSections: string[];
+  missingSections: string[];
+  improvementSuggestions: string[];
+  sectionQuality: SectionQuality[];
+}
+
+export type RequirementStatus =
+  | "supported"
+  | "partiallySupported"
+  | "notDemonstrated"
+  | "notAssessable";
+
+export interface JdRequirement {
+  id: string;
+  requirement: string;
+  type: "required" | "preferred" | "responsibility";
+  status: RequirementStatus;
+  evidenceIds: string[];
+  reason: string;
+}
+
+export interface JdRecommendation {
+  type:
+    | "emphasizeExistingEvidence"
+    | "addIfTrue"
+    | "developmentOpportunity";
+  requirementId: string;
+  text: string;
+}
+
+export interface JdAlignment {
+  requirements: JdRequirement[];
+  strongAreas: string[];
+  weakAreas: string[];
+  recommendations: JdRecommendation[];
+}
+
+export interface ResumeAnalysis {
+  resumeId: string;
+  semanticMatch: SemanticMatch;
+  resumeQualityChecks: ResumeQualityChecks;
+  jdAlignment?: JdAlignment;
+}
+
 export interface AnalyzeResumeResponse {
-  analysis: unknown;
+  analysis: ResumeAnalysis;
 }
 
 const API_BASE_URL =

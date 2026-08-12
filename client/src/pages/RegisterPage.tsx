@@ -48,7 +48,7 @@ export function RegisterPage() {
           </label>
           <input
             autoComplete="name"
-            className="mt-2 w-full rounded-md border border-slate-300 px-3 py-2 outline-none focus:border-brand"
+            className="mt-2 w-full rounded-md border border-cyan-300/15 bg-midnight/75 px-3 py-2 text-slate-100 outline-none transition focus:border-cyan-300/60"
             id="name"
             minLength={2}
             onChange={(event) => setName(event.target.value)}
@@ -63,7 +63,7 @@ export function RegisterPage() {
           </label>
           <input
             autoComplete="email"
-            className="mt-2 w-full rounded-md border border-slate-300 px-3 py-2 outline-none focus:border-brand"
+            className="mt-2 w-full rounded-md border border-cyan-300/15 bg-midnight/75 px-3 py-2 text-slate-100 outline-none transition focus:border-cyan-300/60"
             id="email"
             onChange={(event) => setEmail(event.target.value)}
             required
@@ -77,7 +77,7 @@ export function RegisterPage() {
           </label>
           <input
             autoComplete="new-password"
-            className="mt-2 w-full rounded-md border border-slate-300 px-3 py-2 outline-none focus:border-brand"
+            className="mt-2 w-full rounded-md border border-cyan-300/15 bg-midnight/75 px-3 py-2 text-slate-100 outline-none transition focus:border-cyan-300/60"
             id="password"
             minLength={8}
             onChange={(event) => setPassword(event.target.value)}
@@ -87,20 +87,20 @@ export function RegisterPage() {
           />
         </div>
         {error && (
-          <p className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-700">
+          <p className="rounded-md border border-rose-400/25 bg-rose-500/10 px-3 py-2 text-sm text-rose-200">
             {error}
           </p>
         )}
         <button
-          className="w-full rounded-md bg-brand px-4 py-2.5 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-70"
+          className="w-full rounded-md bg-cyan-400 px-4 py-2.5 text-sm font-semibold text-slate-950 shadow-[0_0_24px_rgba(34,211,238,0.22)] transition hover:bg-cyan-300 disabled:cursor-not-allowed disabled:opacity-70"
           disabled={isSubmitting}
           type="submit"
         >
           {isSubmitting ? "Creating account..." : "Register"}
         </button>
-        <p className="text-center text-sm text-slate-600">
+        <p className="text-center text-sm text-slate-300">
           Already have an account?{" "}
-          <Link className="font-semibold text-brand" to="/login">
+          <Link className="font-semibold text-cyan-300" to="/login">
             Login
           </Link>
         </p>
